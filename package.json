@@ -1,0 +1,16 @@
+{
+  "name": "05-hono-simple-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --watch src/index.mjs",
+    "tunnel": "cloudflared tunnel --url http://localhost:3000"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}
