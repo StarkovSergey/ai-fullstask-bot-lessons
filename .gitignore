@@ -1,7 +1,8 @@
 # Secrets
-token.mjs
 .env
 .env.*
+!.env.example
+
 
 # Dependencies
 node_modules/
