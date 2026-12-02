@@ -1,4 +1,4 @@
-import * as secrets from '../token.mjs'
+import { config } from '../config.mjs'
 
 const LOCATION_NOT_FOUND_ERROR_CODE = 1006
 
@@ -9,7 +9,7 @@ export const weatherApiClient = {
 
   async getCurrentWeather(city) {
     const url = new URL('/v1/current.json', this.baseUrl)
-    url.searchParams.set('key', secrets.WEATHER_API_KEY ?? '')
+    url.searchParams.set('key', config.WEATHER_API_KEY ?? '')
     url.searchParams.set('q', city)
     url.searchParams.set('lang', 'ru')
 
