@@ -3,7 +3,7 @@ import { httpApp } from './presentation/http-app.mjs'
 import { telegramApiClient } from './adapters/telegramApiClient.mjs'
 
 const PORT = 3000
-const HOSTNAME = 'https://vatican-workforce-trans-insert.trycloudflare.com'
+const HOSTNAME = 'https://tribes-puerto-senior-isle.trycloudflare.com'
 
 serve({ fetch: httpApp.fetch, port: PORT }, async () => {
   console.log(`Server listening on http://localhost:${PORT}`)

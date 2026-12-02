@@ -1,30 +1,26 @@
 import { telegramApiClient } from '../adapters/telegramApiClient.mjs'
 import { weatherApiClient } from '../adapters/weatherApiClient.mjs'
-
-const FORMAT_HINT = `Формат: /weather <город>
-Например: /weather Минск`
+// Временная зависимость application → presentation, см. AGENTS.md («Переходный этап»)
+import { getWeatherPresenter } from '../presentation/presenters/getWeatherPresenter.mjs'
 
 export const getWeatherUseCase = {
   async execute({ chatId, city }) {
     if (!city?.trim()) {
-      await telegramApiClient.sendMessage(chatId, `🤔 Не указан город.\n${FORMAT_HINT}`)
+      await telegramApiClient.sendMessage(chatId, getWeatherPresenter.cityNotSpecified())
       return
     }
 
     try {
-      const { location, current } = await weatherApiClient.getCurrentWeather(city)
-      const reply = `🌤 ${location.name}, ${location.country} (${location.localtime})
-${current.condition.text}, ${current.temp_c}°C (ощущается как ${current.feelslike_c}°C)
-Ветер ${current.wind_kph} км/ч, влажность ${current.humidity}%`
+      const weather = await weatherApiClient.getCurrentWeather(city)
 
-      await telegramApiClient.sendMessage(chatId, reply)
+      await telegramApiClient.sendMessage(chatId, getWeatherPresenter.weather(weather))
     } catch (error) {
       if (error.code === 'cityNotFound') {
-        await telegramApiClient.sendMessage(chatId, `❌ Не нашёл город «${city}».\n${FORMAT_HINT}`)
+        await telegramApiClient.sendMessage(chatId, getWeatherPresenter.cityNotFound(city))
         return
       }
 
-      await telegramApiClient.sendMessage(chatId, '⚠️ Сервис погоды сейчас недоступен, попробуй позже.')
+      await telegramApiClient.sendMessage(chatId, getWeatherPresenter.weatherUnavailable())
     }
   },
 }

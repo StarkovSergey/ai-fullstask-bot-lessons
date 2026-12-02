@@ -1,16 +1,7 @@
 import { frankfurterApiClient } from '../adapters/frankfurterApiClient.mjs'
 import { telegramApiClient } from '../adapters/telegramApiClient.mjs'
-
-const FORMAT_HINT = `Формат: /convert <сумма> <из валюты> <в валюту>
-Например: /convert 100 USD EUR`
-
-const numberFormatter = new Intl.NumberFormat('en-US', {
-  maximumFractionDigits: 4,
-})
-
-const rateFormatter = new Intl.NumberFormat('en-US', {
-  maximumFractionDigits: 10,
-})
+// Временная зависимость application → presentation, см. AGENTS.md («Переходный этап»)
+import { convertCurrencyPresenter } from '../presentation/presenters/convertCurrencyPresenter.mjs'
 
 const parseRequest = ({ amount, fromCurrency, toCurrency }) => {
   const parsedAmount = Number(amount?.replace(',', '.'))
@@ -37,7 +28,7 @@ export const convertCurrencyUseCase = {
     const request = parseRequest({ amount: rawAmount, fromCurrency: rawFromCurrency, toCurrency: rawToCurrency })
 
     if (!request) {
-      await telegramApiClient.sendMessage(chatId, `🤔 Не понял запрос.\n${FORMAT_HINT}`)
+      await telegramApiClient.sendMessage(chatId, convertCurrencyPresenter.invalidRequest())
       return
     }
 
@@ -45,19 +36,24 @@ export const convertCurrencyUseCase = {
 
     try {
       const { date, rate } = await frankfurterApiClient.getRate(fromCurrency, toCurrency)
-      const convertedAmount = amount * rate
-      const reply = `💱 ${numberFormatter.format(amount)} ${fromCurrency} = ${numberFormatter.format(convertedAmount)} ${toCurrency}
-Курс на ${date}: 1 ${fromCurrency} = ${rateFormatter.format(rate)} ${toCurrency}`
+      const reply = convertCurrencyPresenter.converted({
+        amount,
+        fromCurrency,
+        toCurrency,
+        convertedAmount: amount * rate,
+        rate,
+        date,
+      })
 
       await telegramApiClient.sendMessage(chatId, reply)
     } catch (error) {
       if (error.code === 'unknownCurrency') {
         const currency = error.currency ?? `${fromCurrency}/${toCurrency}`
-        await telegramApiClient.sendMessage(chatId, `❌ Не знаю такую валюту (${currency}).\n${FORMAT_HINT}`)
+        await telegramApiClient.sendMessage(chatId, convertCurrencyPresenter.unknownCurrency(currency))
         return
       }
 
-      await telegramApiClient.sendMessage(chatId, '⚠️ Сервис курсов сейчас недоступен, попробуй позже.')
+      await telegramApiClient.sendMessage(chatId, convertCurrencyPresenter.ratesUnavailable())
     }
   },
 }
