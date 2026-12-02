@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { WEBHOOK_SECRET } from '../../token.mjs'
+import { WEBHOOK_SECRET } from '../token.mjs'
 import { telegramMessageRouter } from './telegram-message-router.mjs'
 
 export const telegramWebhookRouter = new Hono()

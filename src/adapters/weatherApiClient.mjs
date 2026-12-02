@@ -1,4 +1,4 @@
-import * as secrets from '../../token.mjs'
+import * as secrets from '../token.mjs'
 
 const LOCATION_NOT_FOUND_ERROR_CODE = 1006
 
