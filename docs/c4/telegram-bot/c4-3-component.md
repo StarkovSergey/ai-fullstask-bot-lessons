@@ -2,25 +2,37 @@
 
 Компоненты внутри единственного контейнера по трёхслойной архитектуре: presentation → application → adapters.
 
+Диаграммы по отдельным use case:
+
+- [Приветствие (`/start`)](c4-3-component-start.md)
+- [Конвертация валют (`/convert`)](c4-3-component-convert-currency.md)
+- [Погода в городе (`/weather`)](c4-3-component-get-weather.md)
+- [Подсказка по умолчанию](c4-3-component-default-help.md)
+
+> **Переходный этап.** Тексты ответов формируют presenters в Presentation, а use cases в Application импортируют их напрямую (связи `use case → presenter`). Это **временное нарушение** направления зависимостей: позже оно будет устранено инверсией зависимостей через порты.
+
 ```mermaid
 C4Component
 title Component Diagram — Bot Backend
 
 System_Ext(telegram, "Telegram", "Bot API и доставка webhook")
-System_Ext(frankfurter, "Frankfurter", "API курсов валют")
-System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
 
 Container_Boundary(backend, "Bot Backend") {
     Boundary(presentation, "Presentation", "Module") {
         Component(http_app, "Http App", "Hono App", "Корневое HTTP-приложение: монтирует роуты и обрабатывает 404")
-        Component(webhook_router, "Telegram Webhook Router", "Hono Router", "Проверяет секрет webhook, разбирает Update и направляет в use case")
+        Component(webhook_router, "Telegram Webhook Router", "Hono Router", "Проверяет секрет webhook и передаёт Update в message router")
+        Component(message_router, "Telegram Message Router", "JavaScript Module", "Определяет команду по тексту сообщения и направляет в use case")
+        Component(start_presenter, "Start Presenter", "JavaScript Module", "Формирует текст приветствия")
+        Component(convert_presenter, "Convert Currency Presenter", "JavaScript Module", "Формирует тексты ответов конвертации и форматирует числа")
+        Component(weather_presenter, "Get Weather Presenter", "JavaScript Module", "Формирует тексты ответов о погоде")
+        Component(help_presenter, "Default Help Presenter", "JavaScript Module", "Формирует текст со списком команд")
     }
 
     Boundary(application, "Application", "Module") {
-        Component(start_uc, "Start Message Use Case", "JavaScript Module", "Формирует приветствие и примеры команд")
-        Component(convert_uc, "Convert Currency Use Case", "JavaScript Module", "Парсит /convert, считает сумму по курсу и отвечает")
-        Component(weather_uc, "Get Weather Use Case", "JavaScript Module", "Парсит /weather, получает погоду и отвечает")
-        Component(default_uc, "Default Help Use Case", "JavaScript Module", "Отвечает списком доступных команд")
+        Component(start_uc, "Start Message Use Case", "JavaScript Module", "Выбирает приветствие и отправляет его")
+        Component(convert_uc, "Convert Currency Use Case", "JavaScript Module", "Валидирует /convert, считает сумму по курсу, выбирает ответ и отправляет")
+        Component(weather_uc, "Get Weather Use Case", "JavaScript Module", "Валидирует /weather, получает погоду, выбирает ответ и отправляет")
+        Component(default_uc, "Default Help Use Case", "JavaScript Module", "Выбирает подсказку со списком команд и отправляет её")
     }
 
     Boundary(adapters, "Adapters", "Module") {
@@ -30,12 +42,25 @@ Container_Boundary(backend, "Bot Backend") {
     }
 }
 
+Boundary(external_apis, "External APIs") {
+    System_Ext(frankfurter, "Frankfurter", "API курсов валют")
+    System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
+}
+
+UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+
 Rel(telegram, webhook_router, "POST /telegram/webhook", "HTTPS")
 Rel(http_app, webhook_router, "монтирует /telegram")
-Rel(webhook_router, start_uc, "команда /start")
-Rel(webhook_router, convert_uc, "команда /convert")
-Rel(webhook_router, weather_uc, "команда /weather")
-Rel(webhook_router, default_uc, "прочие сообщения")
+Rel(webhook_router, message_router, "передаёт Update")
+Rel(message_router, start_uc, "команда /start")
+Rel(message_router, convert_uc, "команда /convert")
+Rel(message_router, weather_uc, "команда /weather")
+Rel(message_router, default_uc, "прочие сообщения")
+
+Rel(start_uc, start_presenter, "тексты ответа (временная зависимость)")
+Rel(convert_uc, convert_presenter, "тексты ответа (временная зависимость)")
+Rel(weather_uc, weather_presenter, "тексты ответа (временная зависимость)")
+Rel(default_uc, help_presenter, "тексты ответа (временная зависимость)")
 
 Rel(start_uc, telegram_client, "sendMessage")
 Rel(convert_uc, frankfurter_client, "получить курс")

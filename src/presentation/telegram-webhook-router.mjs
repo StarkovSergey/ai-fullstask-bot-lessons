@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { WEBHOOK_SECRET } from '../../token.mjs'
-import { echoMessageUseCase } from '../application/echoMessageUseCase.mjs'
+import { telegramMessageRouter } from './telegram-message-router.mjs'
 
 export const telegramWebhookRouter = new Hono()
 
@@ -11,12 +11,13 @@ telegramWebhookRouter.post('/webhook', async (c) => {
     return c.text('Unauthorized', 401)
   }
 
-  const update = await c.req.json()
-
-  await echoMessageUseCase.execute({
-    chatId: update.message.chat.id,
-    text: update.message.text,
-  })
+  try {
+    const update = await c.req.json()
+    await telegramMessageRouter.handleUpdate(update)
+  } catch {
+    // Telegram retries a webhook when it receives an error status. A valid request
+    // is acknowledged even if a downstream service or malformed input fails.
+  }
 
   return c.json({})
 })
