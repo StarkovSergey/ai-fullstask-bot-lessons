@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file .env --env-file .env.local --watch src/index.mjs",
+    "start": "node src/index.mjs ",
+    "dev": "node --env-file .env --env-file .env.local --watch src/index.mjs",
     "tunnel": "cloudflared tunnel --url http://localhost:3000"
   },
   "dependencies": {
