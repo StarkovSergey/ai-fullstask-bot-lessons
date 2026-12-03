@@ -168,6 +168,7 @@ index.mjs     →  presentation    # composition root
 ## Документация и C4
 
 - Спецификации — `docs/specs/`, сценарии — `docs/use-cases/`, диаграммы C4 — `docs/c4/` (Mermaid в `.md`).
+- Контейнерная диаграмма (`c4-2-container.md`) описывает прод. Deployment-диаграммы: `docs/c4/c4-deployment-local.md` (локально, `pnpm dev` + `cloudflared`) и `docs/c4/c4-deployment-prod.md` (Render, `render.yaml`).
 - Уровень 3 по контейнеру — `docs/c4/telegram-bot/c4-3-component.md`, плюс по одной диаграмме на use case: `c4-3-component-<use-case>.md`.
 - При изменении слоёв, компонентов или связей сначала обнови C4, затем код. Для работы с C4 используй локальный skill `c4-from-docs`.
 - Все пользовательские ответы бота — на русском, в точности как в спецификациях.

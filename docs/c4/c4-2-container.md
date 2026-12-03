@@ -1,6 +1,9 @@
 # C4 Level 2 — Container
 
-Один деплоируемый backend: Node.js + Hono, webhook от Telegram.
+Один деплоируемый backend: Node.js + Hono, webhook от Telegram. Диаграмма показывает **продакшен** (Render); где и как контейнер запускается — на deployment-диаграммах:
+
+- [Продакшен (Render)](c4-deployment-prod.md)
+- [Локальная разработка](c4-deployment-local.md)
 
 ```mermaid
 C4Container
