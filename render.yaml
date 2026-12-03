@@ -7,12 +7,12 @@ services:
     startCommand: pnpm start
     envVars:
       - key: NODE_VERSION
-        value: 22
-      - key: PUBLIC_URL
-        sync: false
+        value: 24
       - key: TELEGRAM_TOKEN
         sync: false
       - key: WEBHOOK_SECRET
         sync: false
       - key: WEATHER_API_KEY
+        sync: false
+      - key: PUBLIC_URL
         sync: false
