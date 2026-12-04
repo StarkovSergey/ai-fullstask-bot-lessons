@@ -1,5 +1,6 @@
 import { convertCurrencyUseCase } from '../application/convertCurrencyUseCase.mjs'
 import { defaultHelpUseCase } from '../application/defaultHelpUseCase.mjs'
+import { getDogUseCase } from '../application/getDogUseCase.mjs'
 import { getJokeUseCase } from '../application/getJokeUseCase.mjs'
 import { getWeatherUseCase } from '../application/getWeatherUseCase.mjs'
 import { startMessageUseCase } from '../application/startMessageUseCase.mjs'
@@ -39,6 +40,9 @@ export const telegramMessageRouter = {
         await getJokeUseCase.execute({ chatId, category, extraArguments })
         break
       }
+      case '/dog':
+        await getDogUseCase.execute({ chatId })
+        break
       default:
         await defaultHelpUseCase.execute({ chatId })
     }
