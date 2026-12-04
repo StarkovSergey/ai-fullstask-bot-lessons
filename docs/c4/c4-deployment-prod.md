@@ -27,9 +27,10 @@ Deployment_Node(external_apis, "Внешние API", "Публичные сер�
     System_Ext(jokeapi, "JokeAPI", "API шуток, без ключа")
     System_Ext(dogceo, "Dog CEO", "API фото собак, без ключа")
     System_Ext(theoneapi, "The One API", "API цитат, токен THE_ONE_API_TOKEN")
+    System_Ext(cataas, "CATAAS", "API картинок с котиками, без ключа")
 }
 
-UpdateLayoutConfig($c4ShapeInRow="5", $c4BoundaryInRow="1")
+UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 
 Rel(telegram, backend, "POST /telegram/webhook", "HTTPS")
 Rel(backend, telegram, "sendMessage, sendPhoto, setWebhook", "HTTPS / Bot API")
@@ -38,4 +39,5 @@ Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
 Rel(backend, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
 Rel(backend, dogceo, "GET /breeds/image/random", "HTTPS")
 Rel(backend, theoneapi, "GET /v2/quotes/random/ (Bearer-токен)", "HTTPS")
+Rel(backend, cataas, "GET /cat?json=true, GET /cat/says/{text}?json=true", "HTTPS")
 ```

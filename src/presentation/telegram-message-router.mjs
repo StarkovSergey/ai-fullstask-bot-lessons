@@ -1,5 +1,6 @@
 import { convertCurrencyUseCase } from '../application/convertCurrencyUseCase.mjs'
 import { defaultHelpUseCase } from '../application/defaultHelpUseCase.mjs'
+import { getCatUseCase } from '../application/getCatUseCase.mjs'
 import { getDogUseCase } from '../application/getDogUseCase.mjs'
 import { getJokeUseCase } from '../application/getJokeUseCase.mjs'
 import { getLotrQuoteUseCase } from '../application/getLotrQuoteUseCase.mjs'
@@ -46,6 +47,9 @@ export const telegramMessageRouter = {
         break
       case '/lotr':
         await getLotrQuoteUseCase.execute({ chatId })
+        break
+      case '/cat':
+        await getCatUseCase.execute({ chatId, text: args.join(' ') })
         break
       default:
         await defaultHelpUseCase.execute({ chatId })
