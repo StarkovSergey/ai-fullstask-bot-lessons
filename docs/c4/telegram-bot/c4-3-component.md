@@ -34,7 +34,7 @@ Container_Boundary(backend, "Bot Backend") {
         Component(start_uc, "Start Message Use Case", "JavaScript Module", "Выбирает приветствие и отправляет его")
         Component(convert_uc, "Convert Currency Use Case", "JavaScript Module", "Валидирует /convert, считает сумму по курсу, выбирает ответ и отправляет")
         Component(weather_uc, "Get Weather Use Case", "JavaScript Module", "Валидирует /weather, получает погоду, выбирает ответ и отправляет")
-        Component(joke_uc, "Get Joke Use Case", "JavaScript Module", "Валидирует /joke, получает шутку, выбирает ответ и отправляет")
+        Component(joke_uc, "Get Joke Use Case", "JavaScript Module", "Валидирует /joke, получает шутку (или список категорий без Dark, если шуток нет), выбирает ответ и отправляет")
         Component(default_uc, "Default Help Use Case", "JavaScript Module", "Выбирает подсказку со списком команд и отправляет её")
     }
 
@@ -42,7 +42,7 @@ Container_Boundary(backend, "Bot Backend") {
         Component(telegram_client, "Telegram API Client", "JavaScript Module", "Вызовы Bot API: sendMessage, setWebhook")
         Component(frankfurter_client, "Frankfurter API Client", "JavaScript Module", "Запрос курса одной валюты к другой")
         Component(weather_client, "Weather API Client", "JavaScript Module", "Запрос текущей погоды по городу")
-        Component(joke_client, "Joke API Client", "JavaScript Module", "Запрос случайной безопасной шутки, при желании из категории")
+        Component(joke_client, "Joke API Client", "JavaScript Module", "Запрос случайной безопасной шутки, при желании из категории, и списка категорий")
     }
 }
 
@@ -74,12 +74,12 @@ Rel(convert_uc, frankfurter_client, "получить курс")
 Rel(convert_uc, telegram_client, "sendMessage")
 Rel(weather_uc, weather_client, "получить погоду")
 Rel(weather_uc, telegram_client, "sendMessage")
-Rel(joke_uc, joke_client, "получить шутку")
+Rel(joke_uc, joke_client, "получить шутку, список категорий")
 Rel(joke_uc, telegram_client, "sendMessage")
 Rel(default_uc, telegram_client, "sendMessage")
 
 Rel(telegram_client, telegram, "Bot API", "HTTPS")
 Rel(frankfurter_client, frankfurter, "GET /v2/rate", "HTTPS")
 Rel(weather_client, weatherapi, "GET /v1/current.json", "HTTPS")
-Rel(joke_client, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
+Rel(joke_client, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
 ```

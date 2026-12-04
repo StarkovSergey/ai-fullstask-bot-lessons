@@ -33,5 +33,5 @@ Rel(telegram, backend, "POST /telegram/webhook", "HTTPS")
 Rel(backend, telegram, "sendMessage, setWebhook", "HTTPS / Bot API")
 Rel(backend, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
 Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
-Rel(backend, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
+Rel(backend, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
 ```

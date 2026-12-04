@@ -14,15 +14,15 @@ Container_Boundary(backend, "Bot Backend") {
     Boundary(presentation, "Presentation", "Module") {
         Component(webhook_router, "Telegram Webhook Router", "Hono Router", "Проверяет секрет webhook и передаёт Update в message router")
         Component(message_router, "Telegram Message Router", "JavaScript Module", "Определяет команду /joke и передаёт аргументы после неё в use case")
-        Component(joke_presenter, "Get Joke Presenter", "JavaScript Module", "Формирует тексты: шутка из одной или двух частей, неверный запрос, нет шуток в категории, сервис недоступен")
+        Component(joke_presenter, "Get Joke Presenter", "JavaScript Module", "Формирует тексты: шутка из одной или двух частей, неверный запрос, нет шуток в категории (со списком категорий или без него), сервис недоступен")
     }
 
     Boundary(application, "Application", "Module") {
-        Component(joke_uc, "Get Joke Use Case", "JavaScript Module", "Валидирует запрос, получает шутку, выбирает ответ и отправляет")
+        Component(joke_uc, "Get Joke Use Case", "JavaScript Module", "Валидирует запрос, получает шутку (при отсутствии шуток в категории — ещё и список категорий без Dark), выбирает ответ и отправляет")
     }
 
     Boundary(adapters, "Adapters", "Module") {
-        Component(joke_client, "Joke API Client", "JavaScript Module", "Запрос случайной безопасной шутки, при желании из категории")
+        Component(joke_client, "Joke API Client", "JavaScript Module", "Запрос случайной безопасной шутки, при желании из категории, и списка категорий")
         Component(telegram_client, "Telegram API Client", "JavaScript Module", "Вызовы Bot API: sendMessage")
     }
 }
@@ -37,8 +37,8 @@ Rel(telegram, webhook_router, "POST /telegram/webhook", "HTTPS")
 Rel(webhook_router, message_router, "передаёт Update")
 Rel(message_router, joke_uc, "команда /joke, категория")
 Rel(joke_uc, joke_presenter, "тексты ответов (временная зависимость)")
-Rel(joke_uc, joke_client, "получить шутку")
+Rel(joke_uc, joke_client, "получить шутку, список категорий")
 Rel(joke_uc, telegram_client, "sendMessage")
-Rel(joke_client, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
+Rel(joke_client, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
 Rel(telegram_client, telegram, "Bot API", "HTTPS")
 ```

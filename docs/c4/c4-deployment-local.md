@@ -42,5 +42,5 @@ Rel(tunnel_client, backend, "Проксирует на localhost:3000", "HTTP")
 Rel(backend, telegram, "sendMessage, setWebhook", "HTTPS / Bot API")
 Rel(backend, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
 Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
-Rel(backend, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
+Rel(backend, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
 ```
