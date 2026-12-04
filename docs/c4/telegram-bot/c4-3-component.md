@@ -7,6 +7,7 @@
 - [Приветствие (`/start`)](c4-3-component-start.md)
 - [Конвертация валют (`/convert`)](c4-3-component-convert-currency.md)
 - [Погода в городе (`/weather`)](c4-3-component-get-weather.md)
+- [Шутка (`/joke`)](c4-3-component-joke.md)
 - [Подсказка по умолчанию](c4-3-component-default-help.md)
 
 > **Переходный этап.** Тексты ответов формируют presenters в Presentation, а use cases в Application импортируют их напрямую (связи `use case → presenter`). Это **временное нарушение** направления зависимостей: позже оно будет устранено инверсией зависимостей через порты.
@@ -25,6 +26,7 @@ Container_Boundary(backend, "Bot Backend") {
         Component(start_presenter, "Start Presenter", "JavaScript Module", "Формирует текст приветствия")
         Component(convert_presenter, "Convert Currency Presenter", "JavaScript Module", "Формирует тексты ответов конвертации и форматирует числа")
         Component(weather_presenter, "Get Weather Presenter", "JavaScript Module", "Формирует тексты ответов о погоде")
+        Component(joke_presenter, "Get Joke Presenter", "JavaScript Module", "Формирует тексты ответов с шуткой")
         Component(help_presenter, "Default Help Presenter", "JavaScript Module", "Формирует текст со списком команд")
     }
 
@@ -32,6 +34,7 @@ Container_Boundary(backend, "Bot Backend") {
         Component(start_uc, "Start Message Use Case", "JavaScript Module", "Выбирает приветствие и отправляет его")
         Component(convert_uc, "Convert Currency Use Case", "JavaScript Module", "Валидирует /convert, считает сумму по курсу, выбирает ответ и отправляет")
         Component(weather_uc, "Get Weather Use Case", "JavaScript Module", "Валидирует /weather, получает погоду, выбирает ответ и отправляет")
+        Component(joke_uc, "Get Joke Use Case", "JavaScript Module", "Валидирует /joke, получает шутку, выбирает ответ и отправляет")
         Component(default_uc, "Default Help Use Case", "JavaScript Module", "Выбирает подсказку со списком команд и отправляет её")
     }
 
@@ -39,12 +42,14 @@ Container_Boundary(backend, "Bot Backend") {
         Component(telegram_client, "Telegram API Client", "JavaScript Module", "Вызовы Bot API: sendMessage, setWebhook")
         Component(frankfurter_client, "Frankfurter API Client", "JavaScript Module", "Запрос курса одной валюты к другой")
         Component(weather_client, "Weather API Client", "JavaScript Module", "Запрос текущей погоды по городу")
+        Component(joke_client, "Joke API Client", "JavaScript Module", "Запрос случайной безопасной шутки, при желании из категории")
     }
 }
 
 Boundary(external_apis, "External APIs") {
     System_Ext(frankfurter, "Frankfurter", "API курсов валют")
     System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
+    System_Ext(jokeapi, "JokeAPI", "API шуток")
 }
 
 UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
@@ -55,11 +60,13 @@ Rel(webhook_router, message_router, "передаёт Update")
 Rel(message_router, start_uc, "команда /start")
 Rel(message_router, convert_uc, "команда /convert")
 Rel(message_router, weather_uc, "команда /weather")
+Rel(message_router, joke_uc, "команда /joke")
 Rel(message_router, default_uc, "прочие сообщения")
 
 Rel(start_uc, start_presenter, "тексты ответа (временная зависимость)")
 Rel(convert_uc, convert_presenter, "тексты ответа (временная зависимость)")
 Rel(weather_uc, weather_presenter, "тексты ответа (временная зависимость)")
+Rel(joke_uc, joke_presenter, "тексты ответа (временная зависимость)")
 Rel(default_uc, help_presenter, "тексты ответа (временная зависимость)")
 
 Rel(start_uc, telegram_client, "sendMessage")
@@ -67,9 +74,12 @@ Rel(convert_uc, frankfurter_client, "получить курс")
 Rel(convert_uc, telegram_client, "sendMessage")
 Rel(weather_uc, weather_client, "получить погоду")
 Rel(weather_uc, telegram_client, "sendMessage")
+Rel(joke_uc, joke_client, "получить шутку")
+Rel(joke_uc, telegram_client, "sendMessage")
 Rel(default_uc, telegram_client, "sendMessage")
 
 Rel(telegram_client, telegram, "Bot API", "HTTPS")
 Rel(frankfurter_client, frankfurter, "GET /v2/rate", "HTTPS")
 Rel(weather_client, weatherapi, "GET /v1/current.json", "HTTPS")
+Rel(joke_client, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
 ```

@@ -31,6 +31,7 @@ Deployment_Node(dev_machine, "Компьютер разработчика", "Л�
 Deployment_Node(external_apis, "Внешние API", "Публичные сервисы") {
     System_Ext(frankfurter, "Frankfurter", "API курсов валют")
     System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
+    System_Ext(jokeapi, "JokeAPI", "API шуток, без ключа")
 }
 
 UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
@@ -41,4 +42,5 @@ Rel(tunnel_client, backend, "Проксирует на localhost:3000", "HTTP")
 Rel(backend, telegram, "sendMessage, setWebhook", "HTTPS / Bot API")
 Rel(backend, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
 Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
+Rel(backend, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
 ```

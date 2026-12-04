@@ -24,6 +24,7 @@ Deployment_Node(render, "Render", "Облачная платформа render.co
 Deployment_Node(external_apis, "Внешние API", "Публичные сервисы") {
     System_Ext(frankfurter, "Frankfurter", "API курсов валют")
     System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
+    System_Ext(jokeapi, "JokeAPI", "API шуток, без ключа")
 }
 
 UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
@@ -32,4 +33,5 @@ Rel(telegram, backend, "POST /telegram/webhook", "HTTPS")
 Rel(backend, telegram, "sendMessage, setWebhook", "HTTPS / Bot API")
 Rel(backend, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
 Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
+Rel(backend, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS")
 ```
