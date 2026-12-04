@@ -10,9 +10,9 @@ sequenceDiagram
     user->>+system: Отправляет /start
 
     alt В профиле есть имя
-        system-->>user: "👋 Привет, Аня! Я умею конвертировать валюты, показывать погоду, шутить и присылать фото собак.<br/>Попробуй, например:<br/>/convert 100 USD EUR<br/>/weather Минск<br/>/joke programming<br/>/dog"
+        system-->>user: "👋 Привет, Аня! Я умею конвертировать валюты, показывать погоду, шутить, присылать фото собак и цитаты из «Властелина колец».<br/>Попробуй, например:<br/>/convert 100 USD EUR<br/>/weather Минск<br/>/joke programming<br/>/dog<br/>/lotr"
     else Имени в профиле нет
-        system-->>user: "👋 Привет! Я умею конвертировать валюты, показывать погоду, шутить и присылать фото собак.<br/>Попробуй, например:<br/>/convert 100 USD EUR<br/>/weather Минск<br/>/joke programming<br/>/dog"
+        system-->>user: "👋 Привет! Я умею конвертировать валюты, показывать погоду, шутить, присылать фото собак и цитаты из «Властелина колец».<br/>Попробуй, например:<br/>/convert 100 USD EUR<br/>/weather Минск<br/>/joke programming<br/>/dog<br/>/lotr"
     end
 
     deactivate system

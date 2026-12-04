@@ -10,6 +10,8 @@ export const defaultHelpPresenter = {
 ✨
 /joke [категория] — шутка, например /joke programming
 ✨
-/dog — случайное фото собаки`
+/dog — случайное фото собаки
+✨
+/lotr — случайная цитата из «Властелина колец»`
   },
 }

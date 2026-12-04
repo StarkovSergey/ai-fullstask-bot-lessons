@@ -18,5 +18,7 @@ services:
         sync: false
       - key: WEATHER_API_KEY
         sync: false
+      - key: THE_ONE_API_TOKEN
+        sync: false
       - key: PUBLIC_URL
         sync: false

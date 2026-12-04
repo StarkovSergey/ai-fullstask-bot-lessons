@@ -6,7 +6,7 @@
 
 - Код Render берёт из GitHub (ветка `main`) и сам деплоит: сборка `pnpm install --frozen-lockfile`, запуск `pnpm start`. На диаграмме репозиторий не показан: это процесс поставки, а не часть работающей системы.
 - HTTPS на публичном домене `*.onrender.com` терминирует Render, в контейнер трафик приходит по HTTP на порт `3000`.
-- Переменные окружения (`TELEGRAM_TOKEN`, `WEBHOOK_SECRET`, `WEATHER_API_KEY`, `PUBLIC_URL`) задаются в Render Dashboard (`sync: false`), в Git их нет.
+- Переменные окружения (`TELEGRAM_TOKEN`, `WEBHOOK_SECRET`, `WEATHER_API_KEY`, `THE_ONE_API_TOKEN`, `PUBLIC_URL`) задаются в Render Dashboard (`sync: false`), в Git их нет.
 - `PUBLIC_URL` = публичный URL сервиса; по нему бот при старте вызывает `setWebhook`.
 
 ```mermaid
@@ -26,9 +26,10 @@ Deployment_Node(external_apis, "Внешние API", "Публичные сер�
     System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
     System_Ext(jokeapi, "JokeAPI", "API шуток, без ключа")
     System_Ext(dogceo, "Dog CEO", "API фото собак, без ключа")
+    System_Ext(theoneapi, "The One API", "API цитат, токен THE_ONE_API_TOKEN")
 }
 
-UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+UpdateLayoutConfig($c4ShapeInRow="5", $c4BoundaryInRow="1")
 
 Rel(telegram, backend, "POST /telegram/webhook", "HTTPS")
 Rel(backend, telegram, "sendMessage, sendPhoto, setWebhook", "HTTPS / Bot API")
@@ -36,4 +37,5 @@ Rel(backend, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
 Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
 Rel(backend, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
 Rel(backend, dogceo, "GET /breeds/image/random", "HTTPS")
+Rel(backend, theoneapi, "GET /v2/quotes/random/ (Bearer-токен)", "HTTPS")
 ```
