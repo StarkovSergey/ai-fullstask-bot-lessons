@@ -28,17 +28,17 @@
 ```text
 src/
   index.mjs                            # composition root — только сборка и старт
-  presentation/
-    http-app.mjs                       # корневое Hono-приложение
-    telegram-webhook-router.mjs        # HTTP: секрет webhook, подтверждение запроса
-    telegram-message-router.mjs        # разбор Update, switch по команде, вызов use case
-    presenters/
-      convertCurrencyPresenter.mjs     # тексты и форматирование для одного use case
-  application/
-    convertCurrencyUseCase.mjs
-  adapters/
-    telegramApiClient.mjs
-    frankfurterApiClient.mjs
+    presentation/
+      http-app.mjs                       # корневое Hono-приложение: GET /health, монтирует роуты
+      telegram-webhook-router.mjs        # HTTP: секрет webhook, подтверждение запроса
+      telegram-message-router.mjs        # разбор Update, switch по команде, вызов use case
+      presenters/
+        convertCurrencyPresenter.mjs     # тексты и форматирование для одного use case
+    application/
+      convertCurrencyUseCase.mjs
+    adapters/
+      telegramApiClient.mjs
+      frankfurterApiClient.mjs
 ```
 
 Учебная эталонная структура (см. `03-3-layered-architecture/`):
@@ -88,6 +88,11 @@ src/
 - Раскладывает аргументы по именованным параметрам и вызывает use case.
 - Сообщение без текста (стикер, фото) и неизвестная команда → use case подсказки по умолчанию.
 - Update без `message` игнорирует без ответа.
+
+### `httpApp` (presentation)
+
+- Корневое Hono-приложение: монтирует роуты и обрабатывает 404.
+- `GET /health` — liveness без секретов и без обращений к внешним сервисам; отвечает `200` и `{"status":"ok"}`.
 
 ### `telegramWebhookRouter` (presentation)
 

@@ -19,7 +19,7 @@ System_Ext(telegram, "Telegram", "Bot API и доставка webhook")
 
 Container_Boundary(backend, "Bot Backend") {
     Boundary(presentation, "Presentation", "Module") {
-        Component(http_app, "Http App", "Hono App", "Корневое HTTP-приложение: монтирует роуты и обрабатывает 404")
+        Component(http_app, "Http App", "Hono App", "Корневое HTTP-приложение: GET /health, монтирует webhook-роуты и обрабатывает 404")
         Component(webhook_router, "Telegram Webhook Router", "Hono Router", "Проверяет секрет webhook и передаёт Update в message router")
         Component(message_router, "Telegram Message Router", "JavaScript Module", "Определяет команду по тексту сообщения и направляет в use case")
         Component(start_presenter, "Start Presenter", "JavaScript Module", "Формирует текст приветствия")
