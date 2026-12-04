@@ -7,7 +7,7 @@
 
 ```mermaid
 C4Container
-title Container Diagram — Telegram-бот (валюты, погода, шутки)
+title Container Diagram — Telegram-бот (валюты, погода, шутки, фото собак)
 
 Person(user, "Пользователь", "Пишет боту в личку или в группе")
 System_Ext(telegram, "Telegram", "Доставляет сообщения и принимает ответы бота")
@@ -20,14 +20,16 @@ Boundary(external_apis, "Внешние API") {
     System_Ext(frankfurter, "Frankfurter", "API курсов валют")
     System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
     System_Ext(jokeapi, "JokeAPI", "API шуток")
+    System_Ext(dogceo, "Dog CEO", "API фото собак")
 }
 
-UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 
 Rel(user, telegram, "Пишет сообщения и команды")
 Rel(telegram, backend, "POST /telegram/webhook", "HTTPS")
-Rel(backend, telegram, "sendMessage, setWebhook", "HTTPS / Bot API")
+Rel(backend, telegram, "sendMessage, sendPhoto, setWebhook", "HTTPS / Bot API")
 Rel(backend, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
 Rel(backend, weatherapi, "GET /v1/current.json", "HTTPS")
 Rel(backend, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
+Rel(backend, dogceo, "GET /breeds/image/random", "HTTPS")
 ```

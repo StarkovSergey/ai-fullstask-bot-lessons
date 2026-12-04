@@ -8,6 +8,7 @@
 - [Конвертация валют (`/convert`)](c4-3-component-convert-currency.md)
 - [Погода в городе (`/weather`)](c4-3-component-get-weather.md)
 - [Шутка (`/joke`)](c4-3-component-joke.md)
+- [Фото собаки (`/dog`)](c4-3-component-dog.md)
 - [Подсказка по умолчанию](c4-3-component-default-help.md)
 
 > **Переходный этап.** Тексты ответов формируют presenters в Presentation, а use cases в Application импортируют их напрямую (связи `use case → presenter`). Это **временное нарушение** направления зависимостей: позже оно будет устранено инверсией зависимостей через порты.
@@ -27,6 +28,7 @@ Container_Boundary(backend, "Bot Backend") {
         Component(convert_presenter, "Convert Currency Presenter", "JavaScript Module", "Формирует тексты ответов конвертации и форматирует числа")
         Component(weather_presenter, "Get Weather Presenter", "JavaScript Module", "Формирует тексты ответов о погоде")
         Component(joke_presenter, "Get Joke Presenter", "JavaScript Module", "Формирует тексты ответов с шуткой")
+        Component(dog_presenter, "Get Dog Presenter", "JavaScript Module", "Формирует тексты ошибок: сервис фото недоступен, не удалось отправить фото")
         Component(help_presenter, "Default Help Presenter", "JavaScript Module", "Формирует текст со списком команд")
     }
 
@@ -35,14 +37,16 @@ Container_Boundary(backend, "Bot Backend") {
         Component(convert_uc, "Convert Currency Use Case", "JavaScript Module", "Валидирует /convert, считает сумму по курсу, выбирает ответ и отправляет")
         Component(weather_uc, "Get Weather Use Case", "JavaScript Module", "Валидирует /weather, получает погоду, выбирает ответ и отправляет")
         Component(joke_uc, "Get Joke Use Case", "JavaScript Module", "Валидирует /joke, получает шутку (или список категорий без Dark, если шуток нет), выбирает ответ и отправляет")
+        Component(dog_uc, "Get Dog Use Case", "JavaScript Module", "Получает адрес случайного фото, отправляет фото в чат; при ошибке сервиса или отправки выбирает текст ответа и отправляет его")
         Component(default_uc, "Default Help Use Case", "JavaScript Module", "Выбирает подсказку со списком команд и отправляет её")
     }
 
     Boundary(adapters, "Adapters", "Module") {
-        Component(telegram_client, "Telegram API Client", "JavaScript Module", "Вызовы Bot API: sendMessage, setWebhook")
+        Component(telegram_client, "Telegram API Client", "JavaScript Module", "Вызовы Bot API: sendMessage, sendPhoto, setWebhook")
         Component(frankfurter_client, "Frankfurter API Client", "JavaScript Module", "Запрос курса одной валюты к другой")
         Component(weather_client, "Weather API Client", "JavaScript Module", "Запрос текущей погоды по городу")
         Component(joke_client, "Joke API Client", "JavaScript Module", "Запрос случайной безопасной шутки, при желании из категории, и списка категорий")
+        Component(dog_client, "Dog API Client", "JavaScript Module", "Запрос адреса случайного фото собаки")
     }
 }
 
@@ -50,6 +54,7 @@ Boundary(external_apis, "External APIs") {
     System_Ext(frankfurter, "Frankfurter", "API курсов валют")
     System_Ext(weatherapi, "WeatherAPI.com", "API текущей погоды")
     System_Ext(jokeapi, "JokeAPI", "API шуток")
+    System_Ext(dogceo, "Dog CEO", "API фото собак")
 }
 
 UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
@@ -61,12 +66,14 @@ Rel(message_router, start_uc, "команда /start")
 Rel(message_router, convert_uc, "команда /convert")
 Rel(message_router, weather_uc, "команда /weather")
 Rel(message_router, joke_uc, "команда /joke")
+Rel(message_router, dog_uc, "команда /dog")
 Rel(message_router, default_uc, "прочие сообщения")
 
 Rel(start_uc, start_presenter, "тексты ответа (временная зависимость)")
 Rel(convert_uc, convert_presenter, "тексты ответа (временная зависимость)")
 Rel(weather_uc, weather_presenter, "тексты ответа (временная зависимость)")
 Rel(joke_uc, joke_presenter, "тексты ответа (временная зависимость)")
+Rel(dog_uc, dog_presenter, "тексты ответа (временная зависимость)")
 Rel(default_uc, help_presenter, "тексты ответа (временная зависимость)")
 
 Rel(start_uc, telegram_client, "sendMessage")
@@ -76,10 +83,13 @@ Rel(weather_uc, weather_client, "получить погоду")
 Rel(weather_uc, telegram_client, "sendMessage")
 Rel(joke_uc, joke_client, "получить шутку, список категорий")
 Rel(joke_uc, telegram_client, "sendMessage")
+Rel(dog_uc, dog_client, "получить адрес фото")
+Rel(dog_uc, telegram_client, "sendPhoto, sendMessage")
 Rel(default_uc, telegram_client, "sendMessage")
 
 Rel(telegram_client, telegram, "Bot API", "HTTPS")
 Rel(frankfurter_client, frankfurter, "GET /v2/rate", "HTTPS")
 Rel(weather_client, weatherapi, "GET /v1/current.json", "HTTPS")
 Rel(joke_client, jokeapi, "GET /joke/{category}?safe-mode, GET /categories", "HTTPS")
+Rel(dog_client, dogceo, "GET /breeds/image/random", "HTTPS")
 ```
